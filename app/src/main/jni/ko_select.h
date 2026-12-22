@@ -31,6 +31,7 @@ struct KoImage {
 /* Defined by the .incbin block in exp.c; the host test supplies its own stubs. */
 extern char dfroot_ko_12_5_10_start[],  dfroot_ko_12_5_10_end[];
 extern char dfroot_ko_13_5_10_start[], dfroot_ko_13_5_10_end[];
+extern char dfroot_ko_15_5_4_start[],  dfroot_ko_15_5_4_end[];
 extern char dfroot_ko_13_5_15_start[], dfroot_ko_13_5_15_end[];
 extern char dfroot_ko_14_5_15_start[], dfroot_ko_14_5_15_end[];
 extern char dfroot_ko_14_6_1_start[],  dfroot_ko_14_6_1_end[];
@@ -41,6 +42,8 @@ extern char dfroot_ko_17_6_18_start[], dfroot_ko_17_6_18_end[];
 static const struct KoImage dfroot_ko_images[] = {
     {12,  5, 10, dfroot_ko_12_5_10_start,  dfroot_ko_12_5_10_end},
     {13,  5, 10, dfroot_ko_13_5_10_start,  dfroot_ko_13_5_10_end},
+    /* Samsung SM-G9910 non-GKI 5.4 vendor kernel (G9910ZHSGHZB1) */
+    {15,  5,  4, dfroot_ko_15_5_4_start,   dfroot_ko_15_5_4_end},
     {13,  5, 15, dfroot_ko_13_5_15_start,  dfroot_ko_13_5_15_end},
     {14,  5, 15, dfroot_ko_14_5_15_start,  dfroot_ko_14_5_15_end},
     {14,  6,  1, dfroot_ko_14_6_1_start,   dfroot_ko_14_6_1_end},
@@ -60,8 +63,11 @@ static const struct KoImage dfroot_ko_images[] = {
  *
  *     5.10 -> android12 or android13      5.15 -> android13 or android14
  *
- * 6.1, 6.6, 6.12 and 6.18 each carry a single module, so on those a wrong kmi
- * still lands on the right image. That is the whole reason a misread Android
+ * 5.4 carries a single row for the non-GKI Samsung SM-G9910 vendor kernel;
+ * because uname carries no androidNN token there, its kmi is the Android
+ * release level read from the properties (15 on the G9910ZHSGHZB1 firmware).
+ * 6.1, 6.6, 6.12 and 6.18 each carry a single module too, so on those a wrong
+ * kmi still lands on the right image. That is the whole reason a misread Android
  * version shows up on older devices and stays invisible on newer ones.
  *
  * When kmi matches none of the candidates, the closest one by distance is used,

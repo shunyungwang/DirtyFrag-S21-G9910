@@ -1,0 +1,23 @@
+# S21 (SM-G9910) dfroot.ko build.
+#
+# Run from a Linux/WSL build tree whose O= directory was built with the
+# device's own config (LTO/CFI/modversions) and kernel.release matching the
+# phone, e.g.:
+#
+#   cp lkm/dfroot_s21.c lkm/Makefile.s21 /root/s21/dfroot-s21/
+#   mv /root/s21/dfroot-s21/Makefile.s21 /root/s21/dfroot-s21/Makefile
+#   PATH=/root/s21/toolchains/clang-r383902/bin:$PATH \
+#   make -C /root/s21/ktree O=/root/s21/out-dev ARCH=arm64 \
+#        LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
+#        CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- \
+#        HOSTCFLAGS=-Wno-error M=/root/s21/dfroot-s21 modules
+#
+# LLVM=1 plus LD=ld.lld is required for this kernel's LTO build; the GNU
+# linker cannot read the clang LTO objects.
+# The resulting dfroot_s21.ko must be stripped of debug sections only
+# (llvm-objcopy --strip-debug) and installed as
+# app/src/main/jni/ko/dfroot-samsung-g9910-5.4.ko.
+obj-m += dfroot_s21.o
+
+CFLAGS_dfroot_s21.o := -Os -fno-addrsig -fno-asynchronous-unwind-tables \
+                       -fno-unwind-tables

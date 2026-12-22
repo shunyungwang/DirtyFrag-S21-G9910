@@ -30,6 +30,7 @@ Makefile   text eol=lf
 *.png      binary
 *.gif      binary
 *.jpg      binary
+*.webp     binary
 *.ttf      binary
 *.otf      binary
 *.zip      binary

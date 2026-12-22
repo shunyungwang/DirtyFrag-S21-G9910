@@ -25,6 +25,7 @@ add_custom_target(splicehelper_bin DEPENDS "${SPLICEHELPER}")
 set(KO_FILES
     "${JNI_DIR}/ko/dfroot-android12-5.10.ko"
     "${JNI_DIR}/ko/dfroot-android13-5.10.ko"
+    "${JNI_DIR}/ko/dfroot-samsung-g9910-5.4.ko"
     "${JNI_DIR}/ko/dfroot-android13-5.15.ko"
     "${JNI_DIR}/ko/dfroot-android14-5.15.ko"
     "${JNI_DIR}/ko/dfroot-android14-6.1.ko"

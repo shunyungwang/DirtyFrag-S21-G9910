@@ -55,21 +55,29 @@ void start_c(void *argblock) {
         (unsigned long)target,
         (unsigned long)O_RDONLY,
         __NR_openat);
-    if (file_fd < 0)
-        mysyscall1(1, __NR_exit_group);
+    if (file_fd < 0) {
+        /* Exit 128+errno so the caller can print which open error it was. */
+        long e = -(long)file_fd;
+        if (e <= 0 || e > 63)
+            e = 63;
+        mysyscall1((unsigned long)(128 + e), __NR_exit_group);
+    }
 
     if (mode && streq(mode, "r")) {
-        /* Read mode: lseek to offset, read 16 bytes, write to OUT_FD */
-        /* Exit codes: 0=ok, 1=read<16, 2=write<16, 3=OUT_FD not a pipe (fd sanitized) */
-        mysyscall3((unsigned long)file_fd, (unsigned long)off, SEEK_SET, __NR_lseek);
+        /* Read mode: lseek to offset, read 16 bytes, write to OUT_FD.
+         * Exit codes: 0=ok, 2=lseek failed, 3=read != 16,
+         * 4=OUT_FD not a pipe, 5=write < 16. */
+        long pos = mysyscall3((unsigned long)file_fd, (unsigned long)off, SEEK_SET, __NR_lseek);
+        if (pos != off)
+            mysyscall1(2, __NR_exit_group);
         unsigned char buf[16];
         long n = mysyscall3((unsigned long)file_fd, (unsigned long)buf, 16, __NR_read);
         if (n != 16)
-            mysyscall1(1, __NR_exit_group);
-        if (mysyscall3(OUT_FD, 0, SEEK_CUR, __NR_lseek) != (long)-29L) /* ESPIPE: fd is a pipe */
             mysyscall1(3, __NR_exit_group);
+        if (mysyscall3(OUT_FD, 0, SEEK_CUR, __NR_lseek) != (long)-29L) /* ESPIPE: fd is a pipe */
+            mysyscall1(4, __NR_exit_group);
         long w = mysyscall3(OUT_FD, (unsigned long)buf, 16, __NR_write);
-        mysyscall1((unsigned long)(w == 16 ? 0 : 2), __NR_exit_group);
+        mysyscall1((unsigned long)(w == 16 ? 0 : 5), __NR_exit_group);
     }
 
     /* Splice mode: splice 16-byte page into PIPE_FD */

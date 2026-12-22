@@ -16,6 +16,7 @@
 
 char dfroot_ko_12_5_10_start[8],  dfroot_ko_12_5_10_end[8];
 char dfroot_ko_13_5_10_start[8],  dfroot_ko_13_5_10_end[8];
+char dfroot_ko_15_5_4_start[8],   dfroot_ko_15_5_4_end[8];
 char dfroot_ko_13_5_15_start[8],  dfroot_ko_13_5_15_end[8];
 char dfroot_ko_14_5_15_start[8],  dfroot_ko_14_5_15_end[8];
 char dfroot_ko_14_6_1_start[8],   dfroot_ko_14_6_1_end[8];
@@ -51,7 +52,7 @@ static void check(int kmi, int major, int minor, const char *want,
 int main(void)
 {
     static const int rows[][3] = {
-        {12, 5, 10}, {13, 5, 10}, {13, 5, 15}, {14, 5, 15},
+        {12, 5, 10}, {13, 5, 10}, {15, 5, 4}, {13, 5, 15}, {14, 5, 15},
         {14, 6,  1}, {15, 6,  6}, {16, 6, 12}, {17, 6, 18},
     };
     const size_t nrows = sizeof(rows) / sizeof(rows[0]);
@@ -108,6 +109,8 @@ int main(void)
           "no kmi at all: oldest module on the line, and the caller says so");
     check(0, 6, 6, "android15-6.6", 1, 0, "no kmi at all on a single-candidate line");
 
+    check(14, 5, 4, "android15-5.4", 1, 0,
+          "Samsung SM-G9910 5.4 has a single module, so a wrong level still lands on it");
     check(13, 4, 14, NULL, 0, 0, "a non-GKI 4.14 kernel is refused, never guessed at");
     check(99, 9, 9, NULL, 0, 0, "unknown kernel version is refused");
 

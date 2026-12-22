@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -14,6 +15,9 @@
 #define KSUD       "/data/adb/ksud"
 #define PREFS_PATH "/data/user_de/0/df.root/shared_prefs/dfroot.xml"
 #define MODULES_DIR "/data/adb/modules"
+#define KSU_DIR     "/data/adb/ksu"
+#define MRUN_STAGE  "/data/user_de/0/df.root/mrun.sh"
+#define MRUN_DEST   "/data/adb/ksu/mrun.sh"
 
 static int pref_true(const char *buf, const char *key)
 {
@@ -149,6 +153,19 @@ static int late_load_running(void)
     return found;
 }
 
+/* Samsung SM-G9910 (Galaxy S21) runs a non-GKI 5.4 vendor kernel, e.g.
+ * 5.4.274-qgki-30957850-abG9910ZHSGHZB1. ksud ships a dedicated module for it
+ * and needs to be told its KMI; other S21 firmware still matches G9910. */
+static int is_samsung_g9910(void)
+{
+    struct utsname u;
+    if (uname(&u) != 0)
+        return 0;
+    return !strncmp(u.release, "5.4.", 4) &&
+           strstr(u.release, "-qgki-") != NULL &&
+           strstr(u.release, "G9910") != NULL;
+}
+
 static int run_ctx(const char *ctx, char *const argv[])
 {
     pid_t pid = fork();
@@ -172,6 +189,59 @@ static void touch(const char *path)
     int fd = open(path, O_CREAT | O_WRONLY, 0666);
     if (fd >= 0)
         close(fd);
+}
+
+/* Install the module runner shipped by the app. ksud soft-reboot needs it
+ * for refresh-mounts/services, and devices that came from an older build may
+ * still have a version whose post-fs-data wait hangs on Zygisk Next. */
+static int deploy_mrun(void)
+{
+    if (mkdir("/data/adb", 0755) && errno != EEXIST)
+        return -1;
+    if (mkdir(KSU_DIR, 0755) && errno != EEXIST)
+        return -1;
+    chmod(KSU_DIR, 0755);
+
+    int in = open(MRUN_STAGE, O_RDONLY);
+    if (in < 0)
+        return -1;
+    int out = open(MRUN_DEST ".tmp", O_WRONLY | O_CREAT | O_TRUNC, 0755);
+    if (out < 0) {
+        close(in);
+        return -1;
+    }
+
+    char buf[4096];
+    ssize_t n;
+    int ok = 0;
+    while ((n = read(in, buf, sizeof(buf))) > 0) {
+        char *p = buf;
+        ssize_t left = n;
+        while (left > 0) {
+            ssize_t w = write(out, p, left);
+            if (w <= 0)
+                goto done;
+            p += w;
+            left -= w;
+        }
+    }
+    if (n == 0)
+        ok = 1;
+
+done:
+    close(in);
+    if (close(out) != 0)
+        ok = 0;
+    if (!ok) {
+        unlink(MRUN_DEST ".tmp");
+        return -1;
+    }
+    chmod(MRUN_DEST ".tmp", 0755);
+    if (rename(MRUN_DEST ".tmp", MRUN_DEST) != 0) {
+        unlink(MRUN_DEST ".tmp");
+        return -1;
+    }
+    return 0;
 }
 
 /* Mark every installed module disabled before ksud runs. A broken module
@@ -215,6 +285,9 @@ int main(void)
         return 1;
     }
 
+    if (deploy_mrun() != 0)
+        touch("/dev/dfmw2");
+
     touch("/dev/dfm2");
     if (adopt_zygote_env())
         touch("/dev/dfmw0");
@@ -232,7 +305,18 @@ int main(void)
     }
 
     touch("/dev/dfm5");    
-    if (run_ctx(NULL, (char *[]){ KSUD_STAGE, "late-load", "--package-name", su_manager, NULL }) == 0) {
+    char *load_argv[8];
+    int argc = 0;
+    load_argv[argc++] = KSUD_STAGE;
+    load_argv[argc++] = "late-load";
+    if (is_samsung_g9910()) {
+        load_argv[argc++] = "--kmi";
+        load_argv[argc++] = "samsung-g9910";
+    }
+    load_argv[argc++] = "--package-name";
+    load_argv[argc++] = su_manager;
+    load_argv[argc] = NULL;
+    if (run_ctx(NULL, load_argv) == 0) {
         touch("/dev/dfm6");
         if (soft_reboot) {
             while (late_load_running()) sleep(1);

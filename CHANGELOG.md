@@ -5,6 +5,23 @@
 Everything below landed on `master` since `v1.18` (`3bad3cd`): merged PRs #190, #215 and #274, plus
 six cherry-picked commits from upstream DFRoot. `versionCode` 36, `versionName` 1.19.
 
+### Galaxy S21 (SM-G9910) non-GKI 5.4 support
+- A ninth embedded module, `dfroot-samsung-g9910-5.4.ko`, is built from `lkm/dfroot_s21.c` for the
+  stock SM-G9910 kernel `5.4.274-qgki-30957850-abG9910ZHSGHZB1`. It avoids kprobes and text patching:
+  the KASLR slide comes from the exported `init_task` address, `kallsyms_lookup_name` is verified by
+  its prologue before use, SELinux state is cleared, a DEFEX exception for `/system/bin/sh` is added
+  to a cloned secondary rules tree, and the bootstrap is launched through
+  `call_usermodehelper_setup` / `call_usermodehelper_exec` with the path overwritten past
+  `STATIC_USERMODEHELPER`. The module is selected by the `{15, 5, 4}` row in `ko_select.h`.
+- `bootstrap` passes `--kmi samsung-g9910` when `uname -r` is a 5.4 qgki kernel containing `G9910`.
+- `KernelSU-main` carries the matching KernelSU module (`userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`,
+  built for kernel ABI `5.4.274-qgki-30957850-abG9910ZHSGHZB1`), KMI detection in `ksud`
+  (`get_current_kmi` returns `samsung-g9910`), the newer soft-reboot implementation, and manager
+  version fallbacks `32601` / `samsung-g9910-v2.2`. Built manager APK: `KernelSU-samsung-g9910-32601.apk`
+  in the project root, signed with the debug key expected by the embedded module.
+- Not tested on a physical SM-G9910 here: module load, DEFEX/SELinux changes, UMH bootstrap and
+  KernelSU late-load are verified only at build level (vermagic, symbol CRC/versions, selection tests).
+
 ### Autorun no longer races itself at boot
 PR #190 (`@be3uchii`). On One UI, `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` can fire ~30 ms
 apart and `BootReceiver` reacted to both: two `ExploitRunner` threads racing over the same
