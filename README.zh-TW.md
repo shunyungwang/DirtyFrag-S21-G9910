@@ -3,7 +3,7 @@
   專為 Samsung 裝置打造，採用<strong>類似 One UI 的介面</strong>、整合 KernelSU，<br />
   在存在漏洞的裝置上不需要自訂核心，也不需要解鎖 bootloader。
 </p><p <p align="center">
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><img src="https://img.shields.io/github/v/release/mitschud/DirtyFrag?label=Release&color=brightgreen" alt="Release"></a>
+  <a href="https://github.com/shunyungwang/DirtyFrag-S21-G9910/releases/latest"><img src="https://img.shields.io/github/v/release/shunyungwang/DirtyFrag-S21-G9910?label=Release&color=brightgreen" alt="Release"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white" alt="Android 12+">
 <img src="https://img.shields.io/badge/%F0%9F%94%B5-One%20UI%209-555" alt="One UI 9">
   <img src="https://img.shields.io/badge/SU-KernelSU-555" alt="KernelSU">
@@ -11,8 +11,8 @@
     <img src="https://img.shields.io/badge/License-GPL--2.0--only-555" alt="GPL-2.0-only">
   </a>
 </p><p>
-  <a href="https://github.com/mitschud/DirtyFrag/releases/latest"><strong>下載 APK</strong></a>
-  &nbsp;·&nbsp; <a href="https://github.com/mitschud/DirtyFrag/issues">回報問題</a>
+  <a href="https://github.com/shunyungwang/DirtyFrag-S21-G9910/releases/latest"><strong>下載 APK</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/shunyungwang/DirtyFrag-S21-G9910/issues">回報問題</a>
   &nbsp;·&nbsp; <a href="https://github.com/diabl0w/DFRoot">上游 DFRoot</a>
 </p></div>
 
@@ -25,7 +25,7 @@
 
 ## 安裝
 
-1. 從 [Releases](https://github.com/mitschud/DirtyFrag/releases/latest) 安裝 DirtyFrag APK。
+1. 從 [Releases](https://github.com/shunyungwang/DirtyFrag-S21-G9910/releases/latest) 安裝 DirtyFrag APK。
 2. 安裝一個**內建 `libksud.so`** 的 SU 管理器：
    - Samsung —— **必要**：
      - [diabl0w 的 KernelSU](https://github.com/diabl0w/KernelSU/releases)
@@ -51,7 +51,7 @@
 
 > [!NOTE]
 > `master` 的預發佈版本不會發佈到 Releases。請取最近一次成功
-> [Build](https://github.com/mitschud/DirtyFrag/actions/workflows/build.yml) 的 **`DFRoot`**
+> [Build](https://github.com/shunyungwang/DirtyFrag-S21-G9910/actions/workflows/build.yml) 的 **`DFRoot`**
 > artifact：它是已簽章的 release 建置（workflow 會把 `KEYSTORE` secret 還原到
 > `app/keystore.jks` 並執行 `assembleRelease`），artifact 內的 APK 位於
 > `app/build/outputs/apk/release/dirtyfrag.apk`。有 tag 與沒有 tag 的建置都經過同一道 keystore
