@@ -364,6 +364,9 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
 - 原始 PoC 與部分程式碼：https://github.com/lsposed/lspromise
 - SELinux permissive 核心模組與部分程式碼：https://github.com/polygraphene/DFReroot
 - 免權限 XFRM socket 方法：https://github.com/combeng6th/DirtyInit
+- S21 非 GKI 移植（o1s / G991B `HZC2`）與原始 `mrun.sh`：
+  https://github.com/kurtulusakyuz/dfroot-s21 —— `app/src/main/assets/mrun.sh` 改寫自該 repo
+  （授權狀態見[非 GKI 元件的授權](#非-gki-元件的授權)）
 - Samsung 版 KernelSU fork（Manager、`ksud`、KernelSU 核心模組與 Samsung jailbreak 支援）：
   https://github.com/diabl0w/KernelSU —— tag `samsung-v2.2`（`b38f4096`，2026-10-15），本專案收錄
   的是其後的 commit `76a088c5`（2026-10-22）（userspace 與 Manager 為 GPL-3.0-or-later；
@@ -390,7 +393,7 @@ GPL-3.0-only 的程式碼**。GPL-3 的參考資料——例如 Samsung 下載�
 
 | 元件 | 授權 | 備註 |
 | --- | --- | --- |
-| DirtyFrag（`app/`、`lkm/`、`tests/`、`tools/`、`docs/`、`d2/`） | GPL-2.0-only | 本 fork 新增的內容，包括 `lkm/dfroot_s21.c`、`lkm/Makefile.s21`、`bootstrap.c` 與 `mrun.sh`，維持 GPL-2.0-only。`lkm/dfroot_s21.c` 標示 `SPDX-License-Identifier: GPL-2.0`（GPL-2.0-only 的舊版 SPDX 寫法）。 |
+| DirtyFrag（`app/`、`lkm/`、`tests/`、`tools/`、`docs/`、`d2/`） | GPL-2.0-only | 本 fork 新增的內容，包括 `lkm/dfroot_s21.c`、`lkm/Makefile.s21`、`bootstrap.c` 與本 fork 對 `mrun.sh` 的修改，維持 GPL-2.0-only。`lkm/dfroot_s21.c` 標示 `SPDX-License-Identifier: GPL-2.0`（GPL-2.0-only 的舊版 SPDX 寫法）。`mrun.sh` 改寫自 kurtulusakyuz/dfroot-s21，該 repo 未聲明授權（見下文）。 |
 | `KernelSU-main/kernel/` | GPL-2.0-only | diabl0w/KernelSU commit `76a088c5` 中的 KernelSU 核心模組（tiann/KernelSU 的 Samsung fork，包含 `kernel/compat/{jailbreak,kdp,rkp,defex}.c`）。`KernelSU-main/docs/README.md` 說明這種依目錄拆分的方式。 |
 | `KernelSU-main/kernel-samsung-g9910/` | GPL-2.0-only | 非 GKI 5.4 版核心模組複本，自帶 `LICENSE`（GPL-2.0）；KDP / DEFEX 處理改寫自 diabl0w/KernelSU 的 `kernel/compat/`。上游著作權標示保留（`hook/*/patch_memory.c` 中的 `Copyright (C) 2023 bmax121`）。 |
 | `KernelSU-main/userspace/`、`KernelSU-main/manager/` | GPL-3.0-or-later | 基礎來自 diabl0w/KernelSU `samsung-v2.2`（tiann/KernelSU 的 fork）。依 `KernelSU-main/docs/README.md`，`kernel/` 以外的所有內容皆為 GPL-3.0-or-later。範圍涵蓋本 fork 改過的檔案（`userspace/ksud/src/boot_patch.rs`、`late_load.rs`、`soft_reboot.rs`、`utils.rs`、`userspace/ksud/build.rs`、`manager/.../KsuCli.kt`、`manager/build.gradle.kts`、`values/strings.xml`、`values-zh-rTW/strings.xml`）、預編譯的 `libksud.so` 與 `KernelSU-samsung-g9910-32601.apk`。 |
@@ -419,5 +422,15 @@ GPL-3.0-only 的程式碼**。GPL-3 的參考資料——例如 Samsung 下載�
 - **修改通告。** GPL-3.0 第 5(a) 條與 GPL-2.0 第 2(a) 條要求修改過的檔案註明曾做修改。本 fork 改過的
   KernelSU 檔案就是上表列出的那些；每個檔案開頭都有簡短的修改通告，日期為 2026-12-22，本 README
   與 `CHANGELOG.md` 也記錄相同的變更（版本 1.19）。編輯任何檔案時，請保留上游的著作權與授權標示。
-- **不要加入沒有授權的第三方程式碼。** 不要把授權不相容或未公開來源的程式碼貼進本樹。LSPosed、
-  Zygisk Next 與其他模組是安裝在手機上的獨立專案，並未隨本專案一起散布。
+- **`mrun.sh` 沒有原始作者的明確授權。** `app/src/main/assets/mrun.sh` 改寫自
+  [kurtulusakyuz/dfroot-s21](https://github.com/kurtulusakyuz/dfroot-s21) 的
+  `app/src/main/assets/mrun.sh`（在該 repo 2026-10-05 第一個 S21 移植 commit 加入；上游
+  `diabl0w/DFRoot` 沒有 `mrun.sh`）。該 repo 是 GPL-2.0 `diabl0w/DFRoot` 的 fork，但根目錄沒有
+  `LICENSE` 檔（只有 KernelSU 衍生核心程式碼的 `kernel-ksu/LICENSE`）、README 未聲明授權，腳本
+  本身也沒有著作權或授權標頭。由於 `mrun.sh` 是新的 S21 程式碼，上游 DFRoot 的 GPL-2.0 不一定
+  涵蓋它。使用這個檔案時請保留對 kurtulusakyuz 的署名。本 fork 對 `mrun.sh` 自身的修改（列在
+  檔案開頭）為 GPL-2.0-only。散布 forked 建置前，請向作者確認原始腳本的授權，或替換該檔案；
+  在作者確認前，不要將原始腳本標示為 GPL-2.0-only。
+- **不要加入其他沒有授權的第三方程式碼。** 除了上述 `mrun.sh` 之外，不要把授權不相容或未公開
+  來源的程式碼貼進本樹。LSPosed、Zygisk Next 與其他模組是安裝在手機上的獨立專案，並未隨本專案
+  一起散布。

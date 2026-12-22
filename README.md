@@ -400,6 +400,10 @@ vermagic if `init_module` reports a vermagic mismatch.
 - Original PoC and various code: https://github.com/lsposed/lspromise
 - SELinux permissive kernel modules and various code: https://github.com/polygraphene/DFReroot
 - Unprivileged XFRM socket method: https://github.com/combeng6th/DirtyInit
+- S21 non-GKI port (o1s / G991B `HZC2`) and the original `mrun.sh`:
+  https://github.com/kurtulusakyuz/dfroot-s21 - `app/src/main/assets/mrun.sh` is adapted from it
+  (its licence status is described under
+  [Licences of the non-GKI components](#licences-of-the-non-gki-components))
 - Samsung KernelSU fork (Manager, `ksud`, KernelSU kernel module and Samsung jailbreak support):
   https://github.com/diabl0w/KernelSU - tag `samsung-v2.2` (`b38f4096`, 2026-10-15), included here
   at commit `76a088c5` (2026-10-22) (GPL-3.0-or-later for userspace and Manager; GPL-2.0-only for
@@ -429,7 +433,7 @@ separate as they are here:
 
 | Part | Licence | Notes |
 | --- | --- | --- |
-| DirtyFrag (`app/`, `lkm/`, `tests/`, `tools/`, `docs/`, `d2/`) | GPL-2.0-only | Fork additions, including `lkm/dfroot_s21.c`, `lkm/Makefile.s21`, `bootstrap.c` and `mrun.sh`, stay under GPL-2.0-only. `lkm/dfroot_s21.c` carries `SPDX-License-Identifier: GPL-2.0` (the older SPDX spelling of GPL-2.0-only). |
+| DirtyFrag (`app/`, `lkm/`, `tests/`, `tools/`, `docs/`, `d2/`) | GPL-2.0-only | Fork additions, including `lkm/dfroot_s21.c`, `lkm/Makefile.s21`, `bootstrap.c` and this fork's changes to `mrun.sh`, stay under GPL-2.0-only. `lkm/dfroot_s21.c` carries `SPDX-License-Identifier: GPL-2.0` (the older SPDX spelling of GPL-2.0-only). `mrun.sh` is adapted from kurtulusakyuz/dfroot-s21, which states no licence (see below). |
 | `KernelSU-main/kernel/` | GPL-2.0-only | KernelSU kernel module as carried in diabl0w/KernelSU commit `76a088c5` (Samsung fork of tiann/KernelSU, including `kernel/compat/{jailbreak,kdp,rkp,defex}.c`). `KernelSU-main/docs/README.md` states the per-directory split. |
 | `KernelSU-main/kernel-samsung-g9910/` | GPL-2.0-only | Non-GKI 5.4 copy of the kernel module, with its own `LICENSE` (GPL-2.0); KDP / DEFEX handling adapted from diabl0w/KernelSU's `kernel/compat/`. Upstream notices are kept (`Copyright (C) 2023 bmax121` in `hook/*/patch_memory.c`). |
 | `KernelSU-main/userspace/`, `KernelSU-main/manager/` | GPL-3.0-or-later | Base from diabl0w/KernelSU `samsung-v2.2` (fork of tiann/KernelSU). Per `KernelSU-main/docs/README.md`, everything outside `kernel/` is GPL-3.0-or-later. This covers the fork's changed files (`userspace/ksud/src/boot_patch.rs`, `late_load.rs`, `soft_reboot.rs`, `utils.rs`, `userspace/ksud/build.rs`, `manager/.../KsuCli.kt`, `manager/build.gradle.kts`, `values/strings.xml`, `values-zh-rTW/strings.xml`), the prebuilt `libksud.so` and `KernelSU-samsung-g9910-32601.apk`. |
@@ -464,6 +468,18 @@ What follows from this:
   table above; each of them starts with a short modification notice dated 2026-12-22, and this
   README and `CHANGELOG.md` record the same changes (version 1.19). Keep the upstream copyright and
   licence notices on every file you edit.
-- **No unlicensed third-party code.** Do not paste code from incompatible or unreleased sources
-  into this tree. LSPosed, Zygisk Next and other modules are separate projects installed on the
-  phone, not bundled here.
+- **`mrun.sh` has no explicit licence from its original author.** `app/src/main/assets/mrun.sh` is
+  modified from `app/src/main/assets/mrun.sh` in
+  [kurtulusakyuz/dfroot-s21](https://github.com/kurtulusakyuz/dfroot-s21) (added in that
+  repository's first S21 port commit on 2026-10-05; upstream `diabl0w/DFRoot` has no `mrun.sh`).
+  That repository is a fork of GPL-2.0 `diabl0w/DFRoot`, but it has no root `LICENSE` file (only
+  `kernel-ksu/LICENSE` for the KernelSU-derived kernel code), its README states no licence, and
+  the script carries no copyright or licence header. Because `mrun.sh` is new S21 code, the
+  GPL-2.0 of upstream DFRoot does not clearly cover it. Keep the credit to kurtulusakyuz wherever
+  the file is used. This fork's own changes to `mrun.sh` (listed in the file header) are
+  GPL-2.0-only. Before redistributing forked builds, ask the author to confirm the licence for
+  the original script, or replace the file; do not describe the original script as GPL-2.0-only
+  until the author confirms it.
+- **No other unlicensed third-party code.** Apart from `mrun.sh` above, do not paste code from
+  incompatible or unreleased sources into this tree. LSPosed, Zygisk Next and other modules are
+  separate projects installed on the phone, not bundled here.

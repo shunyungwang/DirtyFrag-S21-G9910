@@ -1,5 +1,15 @@
 #!/system/bin/sh
 # mrun: ksud-less module runner for o1s/HZC2.
+#
+# Origin: adapted from kurtulusakyuz/dfroot-s21, app/src/main/assets/mrun.sh
+#   (https://github.com/kurtulusakyuz/dfroot-s21). That repository has no
+#   LICENSE file and the original script has no licence header - see the
+#   Licence section of README.md.
+# Modified by the DirtyFrag S21 fork (2026-12, v1.19): INIT_ONLY soft-reboot
+#   path (refresh-mounts-init), refresh-mounts / refresh stages, remove-flag
+#   handling, CA staging in init, bounded post-fs-data wait (wait_post_fs),
+#   stricter mount verification and unmount exit status. These fork changes
+#   are GPL-2.0-only.
 # Kullanim: sh mrun.sh {mounts|services|mount-one <id>|install <zip>|
 #   install-dir <dir> [zip]|unmount|unmount-one <id>|enable|disable <id>|
 #   uninstall <id>|hint|boot}
