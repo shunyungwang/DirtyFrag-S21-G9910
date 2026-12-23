@@ -43,11 +43,16 @@
 > [!NOTE]
 > **Galaxy S21 (SM-G9910)**：本 fork 新增對非 GKI 5.4 原廠核心
 > （`5.4.274-qgki-30957850-abG9910ZHSGHZB1`）的支援。DirtyFrag 內嵌 `dfroot-samsung-g9910-5.4.ko`，
-> `bootstrap` 會把 `--kmi samsung-g9910` 傳給 `ksud late-load`。搭配的管理器 + `ksud` 由
-> `KernelSU-main/manager` 建置（版本 `samsung-g9910-v2.2`，代碼 `32601`）；安裝該管理器 APK
-> 並在 **SU Manager** 卡片選取。它以內嵌 `kernelsu.ko` 所預期的 Android debug key 簽章，因此無法
-> 覆蓋安裝在官方 KernelSU 版本上。Zygisk Next 1.5.3 與 LSPosed 2.2.3 已在此手機實測可用；
-> 各元件如何配合請見[非 GKI 核心支援](#非-gki-核心支援-galaxy-s21-sm-g9910)。
+> `bootstrap` 會把 `--kmi samsung-g9910` 傳給 `ksud late-load`。有兩種管理器建置可用：
+> **KernelSU Manager 32601-5**（`samsung-g9910-v2.2`、`KernelSU-samsung-g9910-32601.apk`，由
+> `KernelSU-main/manager` 建置）與 **KernelSU-Next v3.4.2**（`v3.4.2-samsung-g9910`、代碼 `33355`、
+> 套件 `com.rifsxd.ksunext`、`KernelSU-Next-samsung-g9910-33355.apk`，由
+> `KernelSU-Next-main/manager` 建置）；兩者都已實機驗證。兩者都以內嵌 `kernelsu.ko` 所預期的
+> Android debug key 簽章，因此都無法覆蓋安裝在官方 KernelSU 版本上。每個版本的 `kernelsu.ko`
+> 各自綁定自己的管理器套件（`me.weishu.kernelsu` 或 `com.rifsxd.ksunext`），所以兩個管理器可以
+> 並存；在 DirtyFrag 的 **SU Manager** 卡片選哪一個，就由哪一個取得 root。Zygisk Next 1.5.3 與
+> LSPosed 2.2.3 已在此手機實測可用；各元件如何配合請見
+> [非 GKI 核心支援](#非-gki-核心支援-galaxy-s21-sm-g9910)。
 
 > [!NOTE]
 > `master` 的預發佈版本不會發佈到 Releases。請取最近一次成功
@@ -59,9 +64,9 @@
 
 重新安裝 DirtyFrag 會取得新的 Android UID，所以每次重裝後都必須在管理器裡重新授予權限。
 
-| DirtyFrag 1.19（已 root） | KernelSU Manager 32601-5 | LSPosed Manager 2.2.3 |
-| --- | --- | --- |
-| <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上已 root 的 DirtyFrag" src="docs/screenshots/dirtyfrag-s21.webp"> | <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上處於越獄模式的 KernelSU Manager" src="docs/screenshots/kernelsu-s21.webp"> | <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上已啟用的 LSPosed Manager 2.2.3" src="docs/screenshots/lsposed-s21.webp"> |
+| DirtyFrag 1.19（已 root） | KernelSU Manager 32601-5 | KernelSU-Next Manager 33355-5 | LSPosed Manager 2.2.3 |
+| --- | --- | --- | --- |
+| <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上已 root 的 DirtyFrag" src="docs/screenshots/dirtyfrag-s21.webp"> | <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上處於越獄模式的 KernelSU Manager" src="docs/screenshots/kernelsu-s21.webp"> | <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上處於越獄模式的 KernelSU-Next Manager v3.4.2-samsung-g9910" src="docs/screenshots/kernelsu-next-s21.webp"> | <img width="230" height="511" alt="在 Galaxy S21 SM-G9910 上已啟用的 LSPosed Manager 2.2.3" src="docs/screenshots/lsposed-s21.webp"> |
 
 截圖攝於 Galaxy S21 SM-G9910（非 GKI 核心 5.4，見[下文](#非-gki-核心支援-galaxy-s21-sm-g9910)）。
 
@@ -187,9 +192,9 @@ copy-on-write 的情況下，覆寫已映射共享函式庫中任何 16 位元�
 - Samsung DEFEX 會阻擋從 `/data` 與 user-mode-helper 二進位檔以 root 執行，除非路徑列入其規則樹白名單；
   而 `CONFIG_STATIC_USERMODEHELPER` 會讓每個 helper 都經由固定二進位檔執行。
 
-支援分散在專案的四個部分：DirtyFrag App（選擇並投遞 LKM）、S21 LKM（`lkm/dfroot_s21.c`）、
-`bootstrap` 與 `mrun.sh`，以及 `KernelSU-main/` 下的 KernelSU fork（非 GKI 核心模組、`ksud` 與
-Manager）。
+支援分散在這些部分：DirtyFrag App（選擇並投遞 LKM）、S21 LKM（`lkm/dfroot_s21.c`）、`bootstrap`
+與 `mrun.sh`、`KernelSU-main/` 下的 KernelSU fork（非 GKI 核心模組、`ksud` 與 Manager），以及
+`KernelSU-Next-main/`（KernelSU-Next v3.4.2 的 `ksud` 與 Manager，加上同樣的 S21 修改，見第 6 節）。
 
 `KernelSU-main/` 基於 [diabl0w/KernelSU](https://github.com/diabl0w/KernelSU)，也就是 diabl0w 為
 Samsung 打造、[tiann/KernelSU](https://github.com/tiann/KernelSU) 的 fork：tag `samsung-v2.2`
@@ -197,7 +202,11 @@ Samsung 打造、[tiann/KernelSU](https://github.com/tiann/KernelSU) 的 fork：
 `ksud`、KernelSU 核心模組與 Samsung jailbreak 支援（DEFEX / RKP / KDP，`kernel/compat/`）都來自
 這個 fork；本 fork 的改動疊在其上。
 
-### 實機驗證 (SM-G9910, 2026-12-22)
+`KernelSU-Next-main/` 是 [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) 的 tag
+`v3.4.2`（commit `4c706b59`，已移除 `.git`），在其 `ksud` 與 Manager 上套用 S21 修改，讓
+KernelSU-Next v3.4.2 管理器也能搭配同一個核心模組運作。
+
+### 實機驗證 (SM-G9910, 2026-12-22 至 2026-12-24)
 
 在韌體 `G9910ZHSGHZB1` 的 Galaxy S21 SM-G9910 上測試（核心
 `5.4.274-qgki-30957850-abG9910ZHSGHZB1`，Android 15），包含完整關機後冷開機：
@@ -212,13 +221,34 @@ Samsung 打造、[tiann/KernelSU](https://github.com/tiann/KernelSU) 的 fork：
   zygisk_lsposed`）。軟重啟後 ksud 記錄 `CHECK zygisk_injection=true` 與
   `CHECK zygisk_lsposed_loaded=true`。
 - **LSPosed 2.2.3 (7982) 可正常運作**：Manager 顯示「已啟用」、API 102、Dex 最佳化封裝器為
-  「支援（已注入）」，管理員套件名稱為 `com.android.shell`（上方截圖 3）。軟重啟後 ksud 記錄
+  「支援（已注入）」，管理員套件名稱為 `com.android.shell`（上方截圖 4）。軟重啟後 ksud 記錄
   `CHECK lspd_running=true`、`CHECK lsposed_service_started=true`、
   `CHECK lsposed_serial_registration=true`、`CHECK lsposed_system_server_bridge=true` 與
   `CHECK lsposed_secret_code_receiver=true`；KernelSU Manager 裡 LSPosed 模組的 **執行** 按鈕
   可開啟 LSPosed Manager。
 - **軟重啟**（DirtyFrag Auto reboot，或 KernelSU Manager -> 軟重啟）全程 26-29 秒，其中
   `refresh-mounts-init` 佔 1.8-1.9 秒。開機完成後 Zygisk Next 與 LSPosed 都重新運作，不需完整重開機。
+- **KernelSU-Next v3.4.2 Manager 33355-5**（`v3.4.2-samsung-g9910`、套件 `com.rifsxd.ksunext`，
+  2026-12-23/24）：兩個管理器都安裝、且在 DirtyFrag 的 SU Manager 卡片選 **KernelSU-Next** 時，`ksud`
+  會載入綁定套件的模組並重新啟動 Next Manager。首頁（上方截圖 3）顯示「工作中」/ `LKM (GKI1)` /
+  「越獄模式」、版本 `v3.4.2-samsung-g9910 (33355-5)`、Hook 模式 `Tracepoint`、超級使用者 9、模組 6、
+  Zygisk 注入「已啟用」，且沒有「SU 相容已停用」警告。
+- **Next Manager 下的 Zygisk Next 與 LSPosed**（2026-12-23）：開啟 Auto reboot 後，軟重啟會重啟
+  zygote 並啟動兩者。`zygiskd`（zn-daemon）、zn-nsdaemon-zygote 與 zn-nsdaemon-zygote_secondary
+  在執行；`zygisk_lsposed` 與 `zygisk-sui` 的 companion 已載入 zygote；`lspd` 在執行並記錄
+  `Zygisk Next monitor ready` 與 `dex2oat mode: exec hook`；ksud 記錄 `CHECK lspd_running=true
+  pids=[29001]` 與 `CHECK lspd_serial_proxy_registered=deferred`；Zygisk Next 模組卡片顯示
+  `zygote`、`zygote_secondary` 與 `Root: KernelSU (33355)` 都已勾選。2026-12-23 首次執行時，軟重啟
+  在 3 秒內被要求了兩次（01:18:34 與 01:18:37）；兩次同時進行的執行互相競爭，Zygisk Next 寫下
+  `Last injection failed!` 並把模組標記為停用。現在兩個 `ksud` 建置都會在 `soft_reboot()` 開頭對
+  `/data/adb/ksu/soft-reboot.lock` 取非阻斷的 `flock`（單一實例鎖）。2026-12-24 驗證：第一個請求
+  （01:49:42.815）持有鎖並於 01:50:14.983 完成，1 秒後（01:49:43.510）的第二個請求被拒絕，記錄
+  `another soft reboot is already in progress; refusing this one`。完成的那次記錄
+  `CHECK zygisk_injection=true zygote_states=2 inject_state=Some(1)`、
+  `CHECK zygisk_lsposed_loaded=true`、`modules64/32: zygisk-sui, zygisk_lsposed`、
+  `CHECK lspd_running=true pids=[26637]` 與四項 LSPosed 檢查皆為 true；之後 Next Manager 模組頁的
+  Zygisk Next 開關保持開啟（卡片：`zygote`、`zygote_secondary`、`Root: KernelSU (33355)`、
+  `1 service(s) injected`），被拒絕後也沒有出現 `zygisksu is disabled`。
 
 ### 1. App：模組選擇與投遞
 
@@ -278,8 +308,25 @@ CONFIG_KSU_SAMSUNG_RKP=y CONFIG_KSU_SAMSUNG_DEFEX=y CONFIG_KSU_SAMSUNG_NO_PATCH_
 KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
 ```
 
-`KernelSU-main/kernel-samsung-g9910/README.md` 載有完整 kbuild 指令與固定的管理器憑證值。與 GKI
-模組的差異：
+`KernelSU-main/kernel-samsung-g9910/README.md` 載有完整 kbuild 指令與固定的管理器憑證值。這棵樹也能
+建置給 KernelSU-Next 管理器用的模組：設定 `KSU_VERSION=33355 KSU_MANAGER_PACKAGE=com.rifsxd.ksunext
+KSU_VERSION_TAG=v3.4.2-samsung-g9910`。這個變體同樣必須設定 `KSU_MANAGER_PACKAGE`：兩個管理器以
+同一張 debug 憑證簽章，而核心尋找管理器時，會採用 `/data/app` 下第一個通過憑證檢查的 APK；沒有
+綁定套件時，兩個管理器都安裝的情況下，為 Next 建置的模組會選中 `me.weishu.kernelsu`，Next Manager
+就顯示「不支援 / 未整合」。為此實作了 KernelSU-Next Manager 會呼叫的兩個 ioctl：
+`KSU_IOCTL_GET_HOOK_MODE`（98，回覆 `Tracepoint` 或 `Kprobes`）與 `KSU_IOCTL_GET_VERSION_TAG`
+（99，回覆 `KERNEL_SU_VERSION_TAG`，來自 make 變數 `KSU_VERSION_TAG`，預設 `samsung-g9910`）。
+另外兩項修改是實機執行後才補上的：
+
+- **`nokprobe` 路徑下的 `su_compat` 功能處理器**（`hook/syscall_hook_manager.c`）：當 `nokprobe=1`
+  略過 sucompat kprobes 時，`samsung_sucompat_hook_init()` 仍會呼叫 `ksu_sucompat_init()`。`su`
+  重新導向本身走 `sys_enter` tracepoint，但少了這個功能處理器，`GET_FEATURE(su_compat)` 會回報
+  不支援，Next Manager 首頁就出現「SU 相容已停用」。
+- **未知的功能 id**（`supercall/dispatch.c` 的 `do_get_feature()`）：超出 `KSU_FEATURE_MAX` 的
+  feature id（Next Manager 會詢問 6 與 10003）現在固定回報 `supported = 0`，不再回傳未初始化的
+  `supported` 旗標。
+
+與 GKI 模組的差異：
 
 - **5.4 相容層**（`compat/s21_54.h`、`compat/mount_ns_54.c`、`compat/selinux_*_54.c`、
   `compat/ss/`）：Samsung 5.4 核心樹幾乎不匯出 `security/selinux/` 的任何東西，所以模組自帶重新
@@ -300,6 +347,13 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
 區段）。`ksud` 將它作為 asset 內嵌；`ksuinit` 從記憶體載入，從 `/proc/kallsyms` 解析未定義符號、
 完成重定位，並在 `init_module` 回報 vermagic 不符時，以核心要求的 vermagic 重試。
 
+KernelSU-Next 變體的模組是 `KernelSU-Next-main/userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`
+（549,416 位元組，sha256 `2add388fdd77f9a8f1b8486d9a886e5cc9c714687afddafdcc59d3d0daa0ca8f`；以
+`KSU_MANAGER_PACKAGE=com.rifsxd.ksunext` 建置），內嵌在 KernelSU-Next 的 `ksud`。KernelSU-Next 的 `uapi/feature.h` 多了兩個本模組未實作的功能旗標
+（`KSU_FEATURE_SHELL_SU_ADB_ONLY = 6`、`KSU_FEATURE_AVC_SPOOF = 10003`），其 toolkit prctl 命令
+（`CHANGE_MANAGER_UID` 與 `uapi/supercall.h` 中其他 100xx/10x 代碼）也未實作；Next 的 `ksud` 與
+Manager 不會呼叫它們，Manager 會把這兩個功能列為不支援。
+
 ### 5. `ksud` 與 Manager
 
 - **基礎**：`userspace/` 與 `manager/` 來自 diabl0w/KernelSU（`samsung-v2.2`），包含其 Manager 中的
@@ -313,7 +367,11 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
 - **su 重新導向**（`userspace/ksud/src/utils.rs`）：`install()` 也會把一份所有人可執行的 ksud 複本
   寫到 `/data/local/tmp/dfroot-ksud`。核心會把已允許 App 的 `/system/bin/su` 導向該路徑；暫存在
   DirtyFrag 0700 私有資料目錄裡的複本，其他 App 無法進入。
-- **軟重啟**（`userspace/ksud/src/soft_reboot.rs`）：為這個移植改寫。它會停止舊的 lspd 與 zygiskd、
+- **軟重啟**（`userspace/ksud/src/soft_reboot.rs`）：為這個移植改寫。開頭會對
+  `/data/adb/ksu/soft-reboot.lock` 取非阻斷的 `flock`（單一實例鎖）：在軟重啟進行中又啟動第二個
+  `ksud soft-reboot` 時，第二個會因 `another soft reboot is already in progress; refusing this one`
+  被拒絕，所以兩次同時執行不會停掉 lspd/zygiskd 或啟動第二個 zygiskd。此鎖會跨
+  `daemonize_with` 的 fork 繼承，並在 daemon 結束時釋放。接著它會停止舊的 lspd 與 zygiskd、
   執行 `mrun.sh refresh-mounts-init`、執行 `mrun.sh services`、等待 lspd（LSPosed 2.2.3 依需求才註冊
   其 "serial" 橋接，所以 lspd 起來後會延後檢查）、終止被凍結的 zygotes、等待新的 system_server 與
   `sys.boot_completed`、透過 `zygiskd status` 檢查 Zygisk Next 注入，並從 framework 重新啟動前就開始
@@ -326,12 +384,80 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
   覆寫），與核心模組的 `KSU_VERSION=32601` 一致。`KsuCli.kt` 會在 root shell 執行
   `ksud soft-reboot`，被拒絕時顯示 toast 通知。
 - **預編譯產物**：`userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`、
-  `manager/app/src/main/jniLibs/arm64-v8a/libksud.so`（由 `userspace/ksud` 建置）與根目錄的
-  `KernelSU-samsung-g9910-32601.apk`（由 `manager/` 建置），以模組所固定的 Android debug key 憑證
-  簽章（`KSU_EXPECTED_SIZE=0x2E8`、SHA-256
-  `31f7649d33b53bd7df2c33e1f2c35ea38069caf579f4f9ddd150c4b029e9baad`）。它無法覆蓋安裝在官方
-  KernelSU 版本上。根目錄的 `KernelSU-main.zip` 保留了本樹所依據的 diabl0w/KernelSU 原始快照
-  （commit `76a088c5`，即 tag `samsung-v2.2` 再加上之後兩個 commit）。
+  `manager/app/src/main/jniLibs/arm64-v8a/libksud.so`（由 `userspace/ksud` 建置，5,264,672
+  位元組，sha256 `94e038234b892cd9a63f14a8780f715b4950a86536c25277c610ca34c84e8929`；APK 內的複本
+  經精簡為 3,837,936 位元組，sha256
+  `c157f02e5f9d26ea6d5c598d79c18c569b36a7eee8bd9a55f60db6914b2816e6`）與根目錄的
+  `KernelSU-samsung-g9910-32601.apk`（由 `manager/` 建置，6,461,607 位元組，sha256
+  `51ac6e24a2e00920f3c8c06a728920ed6101b120a52228a7a8eb4df1d78a03ba`），以模組所固定的 Android
+  debug key 憑證簽章（`KSU_EXPECTED_SIZE=0x2E8`、SHA-256
+  `31f7649d33b53bd7df2c33e1f2c35ea38069caf579f4f9ddd150c4b029e9baad`）。APK 的套件為
+  `me.weishu.kernelsu`、versionCode `32601`、versionName `samsung-g9910-v2.2`。ksud、libksud 與 APK
+  於 2026-12-24 加入軟重啟鎖後重建（只通過建置檢查；在實機驗證過的是 2026-12-22 的較早 APK）。
+  它無法覆蓋安裝在官方 KernelSU 版本上。根目錄的 `KernelSU-main.zip` 保留了本樹所依據的
+diabl0w/KernelSU 原始快照（commit `76a088c5`，即 tag `samsung-v2.2` 再加上之後兩個 commit）。
+
+### 6. KernelSU-Next v3.4.2 管理器的支援：`KernelSU-Next-main/`
+
+`KernelSU-Next-main/` 是 KernelSU-Next tag `v3.4.2`（`4c706b59`，已移除 `.git`），加上以下 S21
+修改，讓 KernelSU-Next v3.4.2 的 Manager 與 `ksud` 能搭配上述模組運作。DirtyFrag App 不需要修改：
+它會挑選任何內建 `libksud.so` 的 App，`bootstrap` 則把 `--kmi samsung-g9910 --package-name <套件>`
+傳給 `ksud late-load`。
+
+- **`ksud`**（`userspace/ksud/`）：`boot_patch.rs` 的 `parse_kmi_from_uname()` 在 SM-G9910 上回傳
+  `samsung-g9910`；`late_load.rs` 以 `nokprobe=1 nopolicy=1`（有要求時再加 `allow_shell=1`）載入內嵌
+  模組，不執行 `service` 與 `boot-completed` 腳本階段（與 `KernelSU-main` 一樣由軟重啟與 `mrun.sh`
+  負責），之後重新啟動 `{package_name}/com.rifsxd.ksunext.ui.MainActivity`；`utils.rs` 新增
+  `install_public_su()`，把 `/proc/self/exe` 複製到 `/data/local/tmp/dfroot-ksud` 供核心的 `su`
+  重新導向使用；`soft_reboot.rs` 直接沿用 `KernelSU-main` 的 S21 改寫版，包含其單一實例 `flock`
+  （`/data/adb/ksu/soft-reboot.lock`；`mrun.sh refresh-mounts-init` 與 `services`、lspd/zygiskd
+  檢查、以記憶體緩衝的 logcat 串流驗證 LSPosed）；`build.rs` 在沒有 git metadata 時後備為版本
+  `33355` / `v3.4.2-samsung-g9910`。
+- **Manager**（`manager/`）：`build.gradle.kts` 接受 `KSU_MANAGER_VERSION_CODE` /
+  `KSU_MANAGER_VERSION_NAME`，沒有 git metadata 時後備為 `33355` / `v3.4.2-samsung-g9910`（v3.4.2
+  正式版的 versionCode 是 `33355`，模組也必須回報這個值）；`androidBuildToolsVersion` 由 `36.1.0`
+  改為 `36.0.0`。`app/src/main/cpp/uapi` 是根目錄 `uapi/` 的複本：上游以符號連結保存，而 Windows
+  上不支援符號連結的 checkout 會把它變成純文字檔，導致 CMake 找不到 `uapi/ksu.h`（`KernelSU-main`
+  裡也有同樣的複本）。Manager 其餘部分（包括 `KsuCli.kt` 的 `soft-reboot` 呼叫）維持原樣；Next
+  Manager 本身就會在 root shell 執行 `ksud soft-reboot`。
+- **綁定管理器套件**：Next 版模組以 `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext` 編譯（見第 4 節），
+  所以即使同時安裝了 KernelSU Manager，也只有 Next Manager 會被認可；KernelSU 版模組同樣綁定
+  `me.weishu.kernelsu`。
+- **產物**：`KernelSU-Next-main/userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`（549,416 位元組，
+  sha256 `2add388fdd77f9a8f1b8486d9a886e5cc9c714687afddafdcc59d3d0daa0ca8f`；上述模組，以
+  `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext` 建置）、
+  `KernelSU-Next-main/manager/app/src/main/jniLibs/arm64-v8a/libksud.so`（由
+  `KernelSU-Next-main/userspace/ksud` 建置，4,377,000 位元組，sha256
+  `ac509cee57f64dd213e8cc3e8a0e7625f0062765e942f7a7655ea5b98af7be93`；APK 內的複本經精簡為
+  4,376,992 位元組，sha256
+  `ea442f0de67cf4614214756f12d5465fcf05382b5e0ec9ae344bdc86ac98e1ef`）與根目錄的
+  `KernelSU-Next-samsung-g9910-33355.apk`（7,480,508 位元組，sha256
+  `bd659d2753b90b3ec9578ceb6c06a820fff7e1b7eb944aa88e2a6f4e6afbd5dd`；Gradle 輸出檔名為
+  `KernelSU_Next_v3.4.2-samsung-g9910_33355-release.apk`）。APK 的套件為 `com.rifsxd.ksunext`、
+  versionCode `33355`、versionName `v3.4.2-samsung-g9910`、啟動 Activity 為
+  `com.rifsxd.ksunext.ui.MainActivity`，以模組固定的 Android debug 憑證
+  `31f7649d33b53bd7df2c33e1f2c35ea38069caf579f4f9ddd150c4b029e9baad` 簽章（V2）。
+- **狀態**：2026-12-23 與 2026-12-24 在 SM-G9910 上實測，兩個管理器都安裝、DirtyFrag 選 KernelSU-Next。
+  `ksud late-load --kmi samsung-g9910 --package-name com.rifsxd.ksunext` 成功載入模組並重新啟動
+  Next Manager；首頁（上方截圖 3）顯示「工作中」/ `LKM (GKI1)` /「越獄模式」、版本 `v3.4.2-samsung-g9910
+  (33355-5)`、Hook 模式 `Tracepoint`、超級使用者 9、模組 6、Zygisk 注入「已啟用」，且沒有
+  「SU 相容已停用」警告（`ksud` 部署到 `/data/local/tmp/dfroot-ksud` 的是含鎖的建置，sha256
+  `ea442f0d...98e1ef`）。開啟 Auto reboot 後，軟重啟重啟 zygote，並帶起 Zygisk Next（zn-daemon、
+  zn-nsdaemon-zygote/zygote_secondary、`zygisk_lsposed` 與 `zygisk-sui` companion）與 LSPosed
+  （`lspd`，記錄 `Zygisk Next monitor ready` 與 `dex2oat mode: exec hook`）；ksud 記錄
+  `CHECK lspd_running=true pids=[29001]`。Zygisk Next 模組卡片顯示 `zygote`、`zygote_secondary` 與
+  `Root: KernelSU (33355)` 已勾選。
+  2026-12-23 首次執行時，軟重啟在 3 秒內被要求了兩次（兩個 `ksud soft_reboot` 程序，01:18:34
+  與 01:18:37）。兩次執行互相競爭，Zygisk Next 寫下中止訊息（`Last injection failed!`）並把模組
+  標記為停用。因此 Next 的 `ksud` 會在 `soft_reboot()` 開頭對 `/data/adb/ksu/soft-reboot.lock`
+  取非阻斷的 `flock`（`KernelSU-main` 的 `ksud` 也加入同樣的鎖）。2026-12-24 驗證：第一個請求
+  （01:49:42.815）持有鎖並於 01:50:14.983 完成，1 秒後（01:49:43.510）的第二個請求被拒絕，
+  記錄 `another soft reboot is already in progress; refusing this one`。完成的那次記錄
+  `CHECK zygisk_injection=true zygote_states=2 inject_state=Some(1)`、
+  `CHECK zygisk_lsposed_loaded=true`、`modules64/32: zygisk-sui, zygisk_lsposed`、
+  `CHECK lspd_running=true pids=[26637]` 與四項 LSPosed 檢查皆為 true；Next Manager 模組頁的
+  Zygisk Next 開關保持開啟（卡片：`zygote`、`zygote_secondary`、`Root: KernelSU (33355)`、
+  `1 service(s) injected`），被拒絕後也沒有再出現 `zygisksu is disabled`。
 
 ### 建置非 GKI 元件
 
@@ -346,6 +472,15 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
    中，設定 `KSU_MANAGER_VERSION_CODE=32601` 與 `KSU_MANAGER_VERSION_NAME=samsung-g9910-v2.2`。
    安裝產生的 `KernelSU_samsung-g9910-v2.2_32601-release.apk`，並在 DirtyFrag 的 **SU Manager**
    卡片選取它。
+5. **KernelSU-Next**：`KernelSU-Next-main/` 走同樣流程：以 `KSU_VERSION=33355
+   KSU_MANAGER_PACKAGE=com.rifsxd.ksunext KSU_VERSION_TAG=v3.4.2-samsung-g9910` 建置模組，放到
+   `KernelSU-Next-main/userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`；為
+   `aarch64-linux-android` 建置 `KernelSU-Next-main/userspace/ksud`（不需要 `KSU_PACKAGE_NAME`），
+   複製為 `KernelSU-Next-main/manager/app/src/main/jniLibs/arm64-v8a/libksud.so`；再建置
+   `KernelSU-Next-main/manager`（`assembleRelease`）。請用 JDK 21 建置 Manager（Android Studio 的
+   JBR 25 不行：prefab CLI 會印出 Java 25 的 "A restricted method in java.lang.System has been
+   called" 警告，AGP 8.13.1 會把它當成 CMake 設定失敗）；本次使用 Gradle 9.3.1（wrapper 指定的是
+   9.2.0）。沒有 git metadata 時版本後備值會產生 `KernelSU_Next_v3.4.2-samsung-g9910_33355-release.apk`。
 
 ### 限制
 
@@ -357,6 +492,11 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
   "Non-GKI device? (unsupported)" 失敗。
 - 這個移植在開機後才 late-load 模組。沒有軟重啟時只有 `su` 可用；Zygisk Next 與 LSPosed 要等軟重啟
   才會啟動。完整關機後 root 會消失，直到再次執行漏洞利用。
+- KernelSU-Next v3.4.2 管理器版本已在同一版韌體的 SM-G9910 上驗證（見上方驗證清單與第 6 節）。
+  2026-12-23 遇到的兩次同時軟重啟競爭（Zygisk Next 寫下 `Last injection failed!` 並把模組標記為
+  停用）已由兩個 `ksud` 建置中的單一實例 `flock` 處理；2026-12-24 第二次請求被拒絕的那次執行，
+  Zygisk Next 開關保持開啟且模組注入成功。重建的 `KernelSU-main` APK（`51ac6e24...`）只通過
+  建置檢查；KernelSU Manager 在實機驗證過的是 2026-12-22 的較早建置。
 
 ## 致謝
 
@@ -373,6 +513,9 @@ KSU_VERSION=32601 KSU_MANAGER_PACKAGE=me.weishu.kernelsu
   kernel 目錄為 GPL-2.0-only）
 - 上游 KernelSU 核心模組、`ksud` 與 Manager：https://github.com/tiann/KernelSU（kernel 目錄
   與 `kernel-samsung-g9910` 移植：GPL-2.0-only；userspace 與 Manager：GPL-3.0-or-later）
+- KernelSU-Next v3.4.2（`KernelSU-Next-main/` 中的 Manager、`ksud`、kernel 與 `uapi`）：
+  https://github.com/KernelSU-Next/KernelSU-Next/tree/v3.4.2 —— tag `v3.4.2`（commit `4c706b59`）
+  （`kernel/` 目錄以外皆為 GPL-3.0-or-later；`kernel/` 目錄為 GPL-2.0-only）
 - Samsung SM-G9910 核心原始碼：`KernelSU-main/kernel-samsung-g9910/compat/` 下的 SELinux
   輔助程式碼源自於它（GPL-2.0）
 
@@ -397,31 +540,42 @@ GPL-3.0-only 的程式碼**。GPL-3 的參考資料——例如 Samsung 下載�
 | `KernelSU-main/kernel/` | GPL-2.0-only | diabl0w/KernelSU commit `76a088c5` 中的 KernelSU 核心模組（tiann/KernelSU 的 Samsung fork，包含 `kernel/compat/{jailbreak,kdp,rkp,defex}.c`）。`KernelSU-main/docs/README.md` 說明這種依目錄拆分的方式。 |
 | `KernelSU-main/kernel-samsung-g9910/` | GPL-2.0-only | 非 GKI 5.4 版核心模組複本，自帶 `LICENSE`（GPL-2.0）；KDP / DEFEX 處理改寫自 diabl0w/KernelSU 的 `kernel/compat/`。上游著作權標示保留（`hook/*/patch_memory.c` 中的 `Copyright (C) 2023 bmax121`）。 |
 | `KernelSU-main/userspace/`、`KernelSU-main/manager/` | GPL-3.0-or-later | 基礎來自 diabl0w/KernelSU `samsung-v2.2`（tiann/KernelSU 的 fork）。依 `KernelSU-main/docs/README.md`，`kernel/` 以外的所有內容皆為 GPL-3.0-or-later。範圍涵蓋本 fork 改過的檔案（`userspace/ksud/src/boot_patch.rs`、`late_load.rs`、`soft_reboot.rs`、`utils.rs`、`userspace/ksud/build.rs`、`manager/.../KsuCli.kt`、`manager/build.gradle.kts`、`values/strings.xml`、`values-zh-rTW/strings.xml`）、預編譯的 `libksud.so` 與 `KernelSU-samsung-g9910-32601.apk`。 |
+| `KernelSU-Next-main/kernel/` | GPL-2.0-only | KernelSU-Next tag `v3.4.2` 的核心模組（未修改；`kernel/LICENSE` 為 GPL-2.0，`KernelSU-Next-main/docs/README.md` 說明依目錄拆分）。S21 模組本身是上表的 `KernelSU-main/kernel-samsung-g9910/` 樹，KernelSU-Next 變體也使用它。 |
+| `KernelSU-Next-main/uapi/`、`KernelSU-Next-main/userspace/`、`KernelSU-Next-main/manager/` | GPL-3.0-or-later | KernelSU-Next tag `v3.4.2`（`4c706b59`）；依其 `docs/README.md`，`kernel/` 以外皆為 GPL-3.0-or-later（根目錄 `LICENSE` 為 GPL-3.0）。範圍涵蓋本 fork 改過的檔案（`userspace/ksud/src/boot_patch.rs`、`late_load.rs`、`soft_reboot.rs`、`utils.rs`、`userspace/ksud/build.rs`、`manager/build.gradle.kts`）、複製的 `manager/app/src/main/cpp/uapi/` 標頭檔、預編譯的 `userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`、`manager/app/src/main/jniLibs/arm64-v8a/libksud.so` 與 `KernelSU-Next-samsung-g9910-33355.apk`。 |
 
 由此得出以下幾點：
 
 - **不要混合兩種授權。** `GPL-2.0-only` 與 `GPL-3.0-or-later` 無論哪個方向，都不適合結合成衍生作品。
   它們在這裡只是一起放在同一 repo 的獨立作品：DirtyFrag 把 Manager 的 `libksud.so` 當成獨立程式執行，
   透過檔案交換資料，並沒有連結或複製 KernelSU userspace 程式碼。不要把
-  `KernelSU-main/userspace/` 或 `KernelSU-main/manager/` 的程式碼複製進 DirtyFrag、`lkm/` 或
-  `kernel-samsung-g9910/`，也不要把 GPL-2.0-only 的核心程式碼複製進 GPL-3.0-or-later 的 userspace。
-- **Samsung 版 KernelSU fork 維持自己的授權。** diabl0w/KernelSU 沿用 KernelSU 的拆分：根目錄
-  `LICENSE` 是 GPL-3.0，`kernel/LICENSE` 是 GPL-2.0。複製或散布 `KernelSU-main/` 時，請保留這兩個
-  檔案與著作權標示。
+  `KernelSU-main/userspace/`、`KernelSU-main/manager/`、`KernelSU-Next-main/userspace/` 或
+  `KernelSU-Next-main/manager/` 的程式碼複製進 DirtyFrag、`lkm/` 或 `kernel-samsung-g9910/`，也
+  不要把 GPL-2.0-only 的核心程式碼複製進 GPL-3.0-or-later 的 userspace。
+- **兩棵 KernelSU 樹都維持自己的授權。** diabl0w/KernelSU 與 KernelSU-Next 都沿用 KernelSU 的
+  拆分：根目錄 `LICENSE` 是 GPL-3.0，`kernel/LICENSE` 是 GPL-2.0。複製或散布 `KernelSU-main/` 或
+  `KernelSU-Next-main/` 時，請保留這兩個檔案與著作權標示。
 - **預編譯二進位檔要附上原始碼。** `dirtyfrag.apk`、`dirtyfrag` 內嵌的 LKM（原始碼在 `lkm/`）、
   `samsung-g9910_kernelsu.ko`（原始碼在 `kernel-samsung-g9910/`）、`libksud.so`（原始碼在
-  `userspace/ksud/`）與 `KernelSU-samsung-g9910-32601.apk` 都包含 GPL 程式碼。散布這些檔案時，請附上
-  對應的原始碼與兩份授權條文。`.ko` 是內嵌於 GPL-3.0-or-later `ksud` 執行檔中的 GPL-2.0-only 作品，
-  做法與上游 KernelSU 打包 GKI 模組相同；若這個打包方式對你的散布方式有疑慮，可把 `.ko` 當成獨立檔案
-  放在 APK 旁，並同時附上兩份授權條文。
+  `userspace/ksud/`）與 `KernelSU-samsung-g9910-32601.apk` 都包含 GPL 程式碼；
+  `KernelSU-Next-main/userspace/ksud/bin/aarch64/samsung-g9910_kernelsu.ko`、
+  `KernelSU-Next-main/manager/app/src/main/jniLibs/arm64-v8a/libksud.so`（原始碼在
+  `KernelSU-Next-main/userspace/ksud/`）與 `KernelSU-Next-samsung-g9910-33355.apk` 也一樣。散布這些
+  檔案時，請附上對應的原始碼與兩份授權條文。每個 `.ko` 都是內嵌於 GPL-3.0-or-later `ksud`
+  執行檔中的 GPL-2.0-only 作品，做法與上游 KernelSU 打包 GKI 模組相同；若這個打包方式對你的散布
+  方式有疑慮，可把 `.ko` 當成獨立檔案放在 APK 旁，並同時附上兩份授權條文。
 - **複製的檔案保留其標示。** `kernel-samsung-g9910/compat/ss/*.c` 與 `compat/selinux_*_54.c` 改寫自
   Samsung 公開的 GPL-2.0 核心原始碼（`security/selinux`）。原有的著作權行（Stephen Smalley、Tresys、
   Hewlett-Packard、Red Hat、Trusted Computer Solutions、Mellanox 等）與
   `SPDX-License-Identifier: GPL-2.0` 標記都保留。檔案開頭提到的產生腳本
   （`scripts/prepare-private-ss.py`）不在本樹中。
 - **修改通告。** GPL-3.0 第 5(a) 條與 GPL-2.0 第 2(a) 條要求修改過的檔案註明曾做修改。本 fork 改過的
-  KernelSU 檔案就是上表列出的那些；每個檔案開頭都有簡短的修改通告，日期為 2026-12-22，本 README
-  與 `CHANGELOG.md` 也記錄相同的變更（版本 1.19）。編輯任何檔案時，請保留上游的著作權與授權標示。
+  KernelSU 檔案就是上表列出的那些；每個改過的檔案開頭都有簡短的修改通告：`KernelSU-main` 的檔案
+  日期為 2026-12-22（本 README 與 `CHANGELOG.md` 記錄為版本 1.19），其
+  `userspace/ksud/src/soft_reboot.rs` 另有 2026-12-24 的單一實例鎖修改通告；`KernelSU-Next-main`
+  的檔案日期為 2026-12-23（`soft_reboot.rs` 亦為 2026-12-24）；`kernel-samsung-g9910` 是本 fork 自己的
+  GPL-2.0-only 樹，其 `include/uapi/supercall.h`、`supercall/dispatch.c`、`Kbuild` 與
+  `hook/syscall_hook_manager.c` 於 2026-12-23/24 加入 KernelSU-Next 的 ioctl 與修正。編輯任何檔案時，
+  請保留上游的著作權與授權標示。
 - **`mrun.sh` 沒有原始作者的明確授權。** `app/src/main/assets/mrun.sh` 改寫自
   [kurtulusakyuz/dfroot-s21](https://github.com/kurtulusakyuz/dfroot-s21) 的
   `app/src/main/assets/mrun.sh`（在該 repo 2026-10-05 第一個 S21 移植 commit 加入；上游

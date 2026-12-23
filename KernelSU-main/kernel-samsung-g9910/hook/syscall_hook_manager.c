@@ -199,6 +199,11 @@ static int samsung_sucompat_hook_init(void)
 
     if (ksu_no_kprobe) {
         pr_info("hook_manager: sucompat kprobes skipped (nokprobe)\n");
+        /* The sucompat kprobes are skipped on this port (the sys_enter
+         * tracepoint does the su grant instead), but the su_compat feature
+         * handler must still exist: KernelSU-Next's Manager reads it (and
+         * shows "SU compat disabled" when GET_FEATURE reports unsupported). */
+        ksu_sucompat_init();
         return 0;
     }
     if (!ksu_syscall_table)

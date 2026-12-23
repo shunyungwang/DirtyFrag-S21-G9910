@@ -1,10 +1,13 @@
 // Modified by the DirtyFrag fork, 2026-12-22 (v1.19): soft-reboot flow
 // rewritten for the SM-G9910 port (mrun.sh stages, lspd/zygiskd handling,
 // LSPosed verification from a buffered logcat stream).
+// 2026-12-24: single-instance flock so two concurrent `ksud soft-reboot`
+// runs cannot race (the race made Zygisk Next disable its own module).
 // See README.md, "Non-GKI kernel support (Galaxy S21 SM-G9910)".
 use std::{
     fs::{File, OpenOptions},
     io::{Read, Write},
+    os::fd::AsRawFd,
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
@@ -1135,12 +1138,54 @@ fn wait_for_boot_completed(timeout: Duration) -> Result<bool> {
     Ok(changed)
 }
 
+/// Single-instance lock for `ksud soft-reboot`.
+///
+/// DirtyFrag's bootstrap and the manager can ask for a soft reboot within a
+/// few seconds of each other. Two concurrent runs each stop lspd/zygiskd, run
+/// post-fs-data (which starts a second zygiskd) and kill the same zygotes;
+/// Zygisk Next then sees an injection it did not finish, writes its abort
+/// message and marks its module disabled. The second run is refused here.
+/// The flock is tied to the open file description: the forks in
+/// `daemonize_with` keep it, it is released when the daemon (or the refused
+/// caller) exits, and a crash cannot leave a stale lock behind.
+const SOFT_REBOOT_LOCK: &str = "/data/adb/ksu/soft-reboot.lock";
+
+struct SoftRebootLock {
+    _file: File,
+}
+
+fn acquire_soft_reboot_lock() -> Result<SoftRebootLock> {
+    if let Some(parent) = Path::new(SOFT_REBOOT_LOCK).parent() {
+        std::fs::create_dir_all(parent)
+            .with_context(|| format!("create {} failed", parent.display()))?;
+    }
+    let mut file = OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .open(SOFT_REBOOT_LOCK)
+        .with_context(|| format!("open {SOFT_REBOOT_LOCK} failed"))?;
+    let ret = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+    if ret != 0 {
+        let error = std::io::Error::last_os_error();
+        if error.kind() == std::io::ErrorKind::WouldBlock {
+            let msg = "another soft reboot is already in progress; refusing this one";
+            warn!("{msg}");
+            bail!("{msg}");
+        }
+        return Err(error).with_context(|| format!("flock({SOFT_REBOOT_LOCK}) failed"));
+    }
+    // The pid is informational only; the lock is the flock itself.
+    let _ = file.set_len(0);
+    let _ = writeln!(file, "{}", std::process::id());
+    let _ = file.flush();
+    Ok(SoftRebootLock { _file: file })
+}
+
 /// Restart the application zygotes after refreshing modules. Restarting only
 /// system_server leaves the old zygotes alive, so Zygisk modules are not
 /// reloaded even though their service scripts ran.
 pub fn soft_reboot() -> Result<()> {
-    let mut log = StepLog::new();
-
     // --- preflight: everything here runs before the daemon fork, so the
     // --- caller (manager / terminal) actually sees the exit status.
     if getuid().as_raw() != 0 {
@@ -1148,9 +1193,14 @@ pub fn soft_reboot() -> Result<()> {
             "soft reboot needs uid 0, running as uid {}",
             getuid().as_raw()
         );
-        log.warn(&msg);
+        warn!("{msg}");
         bail!("{msg}");
     }
+
+    // Refuse a second run before it touches the log file or any daemon.
+    let _lock = acquire_soft_reboot_lock()?;
+
+    let mut log = StepLog::new();
 
     // Avoid restarting the framework against a mismatched kernel: the manager
     // would report a version error anyway.

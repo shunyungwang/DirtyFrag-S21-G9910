@@ -383,7 +383,7 @@ static int do_set_app_profile(void __user *arg)
 static int do_get_feature(void __user *arg)
 {
     struct ksu_get_feature_cmd cmd;
-    bool supported;
+    bool supported = false;
     int ret;
 
     if (copy_from_user(&cmd, arg, sizeof(cmd))) {
@@ -391,12 +391,20 @@ static int do_get_feature(void __user *arg)
         return -EFAULT;
     }
 
-    ret = ksu_get_feature(cmd.feature_id, &cmd.value, &supported);
-    cmd.supported = supported ? 1 : 0;
+    if (cmd.feature_id >= KSU_FEATURE_MAX) {
+        /* Feature ids outside this kernel's table (KernelSU-Next uses 6 and
+         * 10003): report them as unsupported instead of failing the ioctl. */
+        cmd.value = 0;
+        cmd.supported = 0;
+        ret = 0;
+    } else {
+        ret = ksu_get_feature(cmd.feature_id, &cmd.value, &supported);
+        cmd.supported = supported ? 1 : 0;
 
-    if (ret && supported) {
-        pr_err("get_feature: failed for feature %u: %d\n", cmd.feature_id, ret);
-        return ret;
+        if (ret && supported) {
+            pr_err("get_feature: failed for feature %u: %d\n", cmd.feature_id, ret);
+            return ret;
+        }
     }
 
     if (copy_to_user(arg, &cmd, sizeof(cmd))) {
@@ -740,6 +748,44 @@ out:
     return ret;
 }
 
+/* KernelSU-Next (v3.4.2) manager ioctls. The tag is passed by Kbuild as
+ * KSU_VERSION_TAG; the fallback keeps the KernelSU build working. */
+#ifndef KERNEL_SU_VERSION_TAG
+#define KERNEL_SU_VERSION_TAG "samsung-g9910"
+#endif
+
+static int do_get_hook_mode(void __user *arg)
+{
+    struct ksu_get_hook_mode_cmd cmd = {0};
+
+#ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
+    strscpy(cmd.mode, "Tracepoint", sizeof(cmd.mode));
+#else
+    strscpy(cmd.mode, "Kprobes", sizeof(cmd.mode));
+#endif
+
+    if (copy_to_user(arg, &cmd, sizeof(cmd))) {
+        pr_err("get_hook_mode: copy_to_user failed\n");
+        return -EFAULT;
+    }
+
+    return 0;
+}
+
+static int do_get_version_tag(void __user *arg)
+{
+    struct ksu_get_version_tag_cmd cmd = {0};
+
+    strscpy(cmd.tag, KERNEL_SU_VERSION_TAG, sizeof(cmd.tag));
+
+    if (copy_to_user(arg, &cmd, sizeof(cmd))) {
+        pr_err("get_version_tag: copy_to_user failed\n");
+        return -EFAULT;
+    }
+
+    return 0;
+}
+
 // IOCTL handlers mapping table
 // clang-format off
 static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
@@ -913,6 +959,18 @@ static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
         .cmd = KSU_IOCTL_GET_UID_POLICY_EVENT_FD,
         .name = "GET_UID_POLICY_EVENT_FD",
         .handler = ksu_uid_policy_get_event_fd,
+        .perm_check = manager_or_root
+    },
+    {
+        .cmd = KSU_IOCTL_GET_HOOK_MODE,
+        .name = "GET_HOOK_MODE",
+        .handler = do_get_hook_mode,
+        .perm_check = manager_or_root
+    },
+    {
+        .cmd = KSU_IOCTL_GET_VERSION_TAG,
+        .name = "GET_VERSION_TAG",
+        .handler = do_get_version_tag,
         .perm_check = manager_or_root
     },
     {

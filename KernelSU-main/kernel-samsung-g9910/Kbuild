@@ -172,6 +172,11 @@ ccflags-y += -DKSU_MANAGER_PACKAGE=\"$(KSU_MANAGER_PACKAGE)\"
 $(info -- KernelSU Manager package name: $(KSU_MANAGER_PACKAGE))
 endif
 
+ifdef KSU_VERSION_TAG
+ccflags-y += -DKERNEL_SU_VERSION_TAG=\"$(KSU_VERSION_TAG)\"
+$(info -- KernelSU-Next version tag: $(KSU_VERSION_TAG))
+endif
+
 $(info -- KernelSU Manager signature size: $(KSU_EXPECTED_SIZE))
 $(info -- KernelSU Manager signature hash: $(KSU_EXPECTED_HASH))
 
