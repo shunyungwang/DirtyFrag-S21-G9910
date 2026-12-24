@@ -470,16 +470,24 @@ passes `--kmi samsung-g9910 --package-name <package>` to `ksud late-load`.
   bytes, sha256 `2add388fdd77f9a8f1b8486d9a886e5cc9c714687afddafdcc59d3d0daa0ca8f`; the module above,
   built with `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext`),
   `KernelSU-Next-main/manager/app/src/main/jniLibs/arm64-v8a/libksud.so` (built from
-  `KernelSU-Next-main/userspace/ksud`, 4,377,000 bytes, sha256
-  `ac509cee57f64dd213e8cc3e8a0e7625f0062765e942f7a7655ea5b98af7be93`; the copy inside the APK is
-  stripped to 4,376,992 bytes, sha256
-  `ea442f0de67cf4614214756f12d5465fcf05382b5e0ec9ae344bdc86ac98e1ef`) and the root
-  `KernelSU-Next-samsung-g9910-33355.apk` (7,480,508 bytes, sha256
-  `bd659d2753b90b3ec9578ceb6c06a820fff7e1b7eb944aa88e2a6f4e6afbd5dd`; the Gradle output is
+  `KernelSU-Next-main/userspace/ksud`, 4,375,976 bytes, sha256
+  `c4e62f04fb6a2001975197ea2266049fe3263c2c08a60c8a72834aa62a1a4a16`; the copy inside the APK is
+  stripped to 4,375,968 bytes, sha256
+  `21a008988c592d2ef11b8d7fd975eefa61982902de3f2bd0c17a5bc91179e77e`) and the root
+  `KernelSU-Next-samsung-g9910-33355.apk` (7,480,344 bytes, sha256
+  `9904e8fd0092bf0ed12be0b717777688f46d1cbfe1cf48eeb38af12dd13bcb3d`; the Gradle output is
   `KernelSU_Next_v3.4.2-samsung-g9910_33355-release.apk`). The APK is package `com.rifsxd.ksunext`,
   versionCode `33355`, versionName `v3.4.2-samsung-g9910`, launcher
   `com.rifsxd.ksunext.ui.MainActivity`, signed (V2) with the Android debug certificate
   `31f7649d33b53bd7df2c33e1f2c35ea38069caf579f4f9ddd150c4b029e9baad` that the module pins.
+- **Module installer script fix (2026-12-24)**: `KernelSU-Next-main/userspace/ksud/src/installer.sh`
+  is embedded in `ksud` with `include_str!`. The earlier 2026-12-24 build was compiled from a CRLF
+  copy of that file, so installing a module in the Next Manager failed with
+  `sh: umask: line 7: illegal mode: 022` and `sh: syntax error: unexpected word (expecting "do")`.
+  The file is LF now (`.gitattributes` already forces LF for `*.sh`), and `ksud`, `libksud.so` and
+  the APK were rebuilt. The embedded script in the APK has no CRLF (`umask 022` followed by LF), the
+  V2 signature and badging checks pass. Device verification of a module install with the rebuilt APK
+  is pending.
 - **Status**: run on the SM-G9910 on 2026-12-23 with both managers installed and KernelSU-Next
   selected in DirtyFrag. `ksud late-load --kmi samsung-g9910 --package-name com.rifsxd.ksunext` loaded
   the module and restarted the Next Manager; the home screen shows "工作中" / `LKM (GKI1)` /

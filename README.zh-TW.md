@@ -427,16 +427,22 @@ diabl0w/KernelSU 原始快照（commit `76a088c5`，即 tag `samsung-v2.2` 再�
   sha256 `2add388fdd77f9a8f1b8486d9a886e5cc9c714687afddafdcc59d3d0daa0ca8f`；上述模組，以
   `KSU_MANAGER_PACKAGE=com.rifsxd.ksunext` 建置）、
   `KernelSU-Next-main/manager/app/src/main/jniLibs/arm64-v8a/libksud.so`（由
-  `KernelSU-Next-main/userspace/ksud` 建置，4,377,000 位元組，sha256
-  `ac509cee57f64dd213e8cc3e8a0e7625f0062765e942f7a7655ea5b98af7be93`；APK 內的複本經精簡為
-  4,376,992 位元組，sha256
-  `ea442f0de67cf4614214756f12d5465fcf05382b5e0ec9ae344bdc86ac98e1ef`）與根目錄的
-  `KernelSU-Next-samsung-g9910-33355.apk`（7,480,508 位元組，sha256
-  `bd659d2753b90b3ec9578ceb6c06a820fff7e1b7eb944aa88e2a6f4e6afbd5dd`；Gradle 輸出檔名為
+  `KernelSU-Next-main/userspace/ksud` 建置，4,375,976 位元組，sha256
+  `c4e62f04fb6a2001975197ea2266049fe3263c2c08a60c8a72834aa62a1a4a16`；APK 內的複本經精簡為
+  4,375,968 位元組，sha256
+  `21a008988c592d2ef11b8d7fd975eefa61982902de3f2bd0c17a5bc91179e77e`）與根目錄的
+  `KernelSU-Next-samsung-g9910-33355.apk`（7,480,344 位元組，sha256
+  `9904e8fd0092bf0ed12be0b717777688f46d1cbfe1cf48eeb38af12dd13bcb3d`；Gradle 輸出檔名為
   `KernelSU_Next_v3.4.2-samsung-g9910_33355-release.apk`）。APK 的套件為 `com.rifsxd.ksunext`、
   versionCode `33355`、versionName `v3.4.2-samsung-g9910`、啟動 Activity 為
   `com.rifsxd.ksunext.ui.MainActivity`，以模組固定的 Android debug 憑證
   `31f7649d33b53bd7df2c33e1f2c35ea38069caf579f4f9ddd150c4b029e9baad` 簽章（V2）。
+- **模組安裝腳本修正（2026-12-24）**：`KernelSU-Next-main/userspace/ksud/src/installer.sh` 以
+  `include_str!` 內嵌在 `ksud` 中。先前 2026-12-24 的建置是從含 CRLF 換行的檔案編譯，因此在 Next
+  Manager 安裝模組會失敗，訊息為 `sh: umask: line 7: illegal mode: 022` 與
+  `sh: syntax error: unexpected word (expecting "do")`。該檔現在是 LF（`.gitattributes` 早已對
+  `*.sh` 強制 LF），並已重建 `ksud`、`libksud.so` 與 APK。APK 內嵌的腳本已無 CRLF（`umask 022`
+  後接 LF），V2 簽章與 badging 檢查皆通過。用重建後的 APK 在手機上實際安裝模組仍待驗證。
 - **狀態**：2026-12-23 與 2026-12-24 在 SM-G9910 上實測，兩個管理器都安裝、DirtyFrag 選 KernelSU-Next。
   `ksud late-load --kmi samsung-g9910 --package-name com.rifsxd.ksunext` 成功載入模組並重新啟動
   Next Manager；首頁（上方截圖 3）顯示「工作中」/ `LKM (GKI1)` /「越獄模式」、版本 `v3.4.2-samsung-g9910
